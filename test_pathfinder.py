@@ -56,6 +56,27 @@ class TestPathfinder(unittest.TestCase):
         with self.assertRaises(ValueError):
             Grid("...G")
 
+    def test_tiny_map_matches_walkthrough(self):
+        # These numbers are the ones explained step by step in docs/WALKTHROUGH.md
+        g = Grid((Path(__file__).parent / "maps" / "tiny.txt").read_text())
+        b, d, a = bfs(g), dijkstra(g), astar(g)
+        self.assertEqual((len(b.path) - 1, b.cost), (4, 8))   # BFS walks through the mud
+        self.assertEqual((len(d.path) - 1, d.cost), (4, 4))   # Dijkstra goes around it
+        self.assertEqual((len(a.path) - 1, a.cost), (4, 4))
+
+    def test_visited_list_matches_count(self):
+        g = Grid(OPEN)
+        for fn in (bfs, dijkstra, astar):
+            r = fn(g)
+            self.assertEqual(len(r.visited), r.explored)
+            self.assertEqual(r.visited[0], g.start)
+
+    def test_draw_marks_path_and_explored(self):
+        g = Grid("S.G\n...")
+        r = bfs(g)
+        self.assertEqual(g.draw(r.path), "S*G\n...")
+        self.assertIn("o", g.draw(r.path, r.visited))
+
 
 if __name__ == "__main__":
     unittest.main()
